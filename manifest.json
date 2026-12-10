@@ -1,0 +1,88 @@
+{
+  "manifest_version": 3,
+  "name": "LazyCoder — Socratic Interview Coach",
+  "short_name": "LazyCoder",
+  "version": "0.8.0",
+  "description": "A mock interviewer for LeetCode and NeetCode problems that guides you with questions, plus a step-by-step code visualizer.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://leetcode.com/*",
+    "https://leetcode.cn/*",
+    "https://neetcode.io/*",
+    "https://openrouter.ai/*",
+    "https://api.groq.com/*",
+    "https://generativelanguage.googleapis.com/*",
+    "http://localhost:11434/*",
+    "http://127.0.0.1:11434/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "options_page": "options/options.html",
+  "action": {
+    "default_title": "Open LazyCoder",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "Open the LazyCoder side panel"
+    }
+  },
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://leetcode.com/problems/*",
+        "https://www.leetcode.com/problems/*",
+        "https://leetcode.cn/problems/*",
+        "https://neetcode.io/problems/*"
+      ],
+      "js": [
+        "content/bridge.js"
+      ],
+      "css": [
+        "content/inline.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://leetcode.com/problems/*",
+        "https://www.leetcode.com/problems/*",
+        "https://leetcode.cn/problems/*",
+        "https://neetcode.io/problems/*"
+      ],
+      "js": [
+        "content/inline.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    }
+  ]
+}

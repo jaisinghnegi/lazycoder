@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LazyCoder</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="../icons/logo.svg" alt="" aria-hidden="true">
+      <span class="name">LazyCoder</span>
+      <span id="mode-pill" class="mode-pill hidden"></span>
+    </div>
+    <div class="top-actions">
+      <button id="btn-newtop" class="icon" title="New session" aria-label="New session"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="btn-refresh" class="icon" title="Re-read the problem from this tab" aria-label="Re-read problem"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      <button id="btn-options" class="icon" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+
+  <section id="problem-bar" class="problem-bar hidden">
+    <div class="problem-line">
+      <span id="problem-title" class="problem-title"></span>
+      <span id="problem-diff" class="pill"></span>
+      <select id="mode-select" class="mode-select" title="Switch mode">
+        <option value="learn">Learn</option>
+        <option value="live">Interview</option>
+      </select>
+    </div>
+    <div class="meta-line">
+      <div class="timer">
+        <button id="btn-timer" class="icon small" title="Pause / resume timer" aria-label="Pause or resume timer">&#x23f8;</button>
+        <span id="timer-text">00:00</span><span id="timer-target" class="muted"></span>
+      </div>
+      <div class="ladder" id="ladder" title="How much help you've asked for">
+        <span class="rung" data-level="0">No hints</span>
+        <span class="rung" data-level="1">Nudge</span>
+        <span class="rung" data-level="2">Targeted</span>
+        <span class="rung" data-level="3">Concept</span>
+      </div>
+    </div>
+    <div id="watch" class="watch off" title="LazyCoder reads your code editor so it can see your code as you type">
+      <span class="dot"></span><span id="watch-text">Editor not visible</span>
+    </div>
+  </section>
+
+  <div id="key-banner" class="banner warn hidden">
+    Choose a model provider to start (free). <button id="btn-key" class="link">Open settings</button>
+  </div>
+
+  <main id="chat" class="chat" aria-live="polite"></main>
+
+  <section id="empty" class="empty hidden">
+    <div class="hero">
+      <img class="hero-logo" src="../icons/logo.svg" alt="" aria-hidden="true">
+      <h2>LazyCoder</h2>
+      <p class="muted">Your interview coach</p>
+      <p id="empty-detected" class="detected hidden"><span class="dot-ok"></span><span id="detected-title"></span></p>
+      <p id="empty-hint" class="muted small">Open a problem on leetcode.com or neetcode.io, or <button id="btn-paste-problem" class="link">paste one</button>.</p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Session mode">
+      <button class="mode-card" data-mode="learn" role="radio" title="A guided tutorial: teaches the idea step by step and checks your code as you write">Learn</button>
+      <button class="mode-card" data-mode="live" role="radio" title="A real interview: questions while you code, then a full interview after you submit">Interview</button>
+    </div>
+    <p id="mode-blurb" class="muted small center"></p>
+    <div class="suggest">
+      <button class="sugg" data-q="Explain this problem to me: what is it asking, with a small example?">Explain this problem</button>
+      <button class="sugg" data-q="Suggest an approach for this problem. Start from brute force, then the better idea.">Suggest an approach</button>
+      <button class="sugg" data-q="What time and space complexity should I aim for here, and why?">Time &amp; space complexity</button>
+      <button id="btn-viz-empty" class="sugg" type="button" title="See your code run step by step, with diagrams">Visualize my code <kbd>Alt+Shift+V</kbd></button>
+      <button id="btn-start" class="sugg primary-sugg">Start the session</button>
+    </div>
+  </section>
+
+  <div id="idle-banner" class="banner hidden">
+    You've been quiet for a bit. <button id="btn-idle-nudge" class="link">Ask me a question</button>
+    <button id="btn-idle-dismiss" class="link muted">Dismiss</button>
+  </div>
+
+  <footer id="composer" class="composer">
+    <div class="actions in-session">
+      <button id="btn-viz" class="chip viz" title="See your code run step by step, with diagrams (Alt+Shift+V)">Visualize code</button>
+      <button id="btn-stuck" class="chip stuck" title="Get help at the next level. Each press goes one step further.">I'm stuck</button>
+      <button id="btn-submitted" class="chip hidden" title="Use this if LazyCoder didn't notice your submission">I've submitted</button>
+      <button id="btn-code" class="chip hidden" title="Paste your code for LazyCoder to read">Paste code</button>
+      <button id="btn-reveal" class="chip danger" title="See the full solution">Show solution</button>
+      <button id="btn-end" class="chip" title="Finish and get a debrief">End &amp; debrief</button>
+    </div>
+    <div class="input-row">
+      <textarea id="input" rows="1" placeholder="Ask LazyCoder anything..."></textarea>
+      <button id="btn-send" class="send" aria-label="Send" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+    <div class="below">
+      <div id="providers" class="providers" aria-label="Model provider"></div>
+      <span class="hint">Shift+Enter for new line</span>
+    </div>
+  </footer>
+
+  <footer id="ended-bar" class="composer ended hidden">
+    <button id="btn-new" class="primary">New session</button>
+  </footer>
+
+  <dialog id="dlg-problem">
+    <form method="dialog" class="dlg">
+      <h3>Paste a problem</h3>
+      <label>Title <input id="pp-title" required placeholder="e.g. Longest Substring Without Repeating Characters"></label>
+      <label>Difficulty
+        <select id="pp-diff"><option value="">Unknown</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+      </label>
+      <label>Problem statement <textarea id="pp-desc" rows="10" required placeholder="Paste the full statement, examples and constraints"></textarea></label>
+      <div class="dlg-actions">
+        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+        <button id="pp-ok" value="ok" class="primary">Start</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-code">
+    <form method="dialog" class="dlg">
+      <h3>Paste your code</h3>
+      <p class="muted">There's no code editor to watch for this problem. Paste the code you want LazyCoder to look at.</p>
+      <textarea id="pc-code" rows="12" placeholder="Your current code"></textarea>
+      <div class="dlg-actions">
+        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+        <button value="ok" class="primary">Use this code</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-reveal">
+    <form method="dialog" class="dlg">
+      <h3>Show the full solution?</h3>
+      <p>You'll learn more by getting there yourself. If you've given it a real try, it's fine to look. The debrief will note it.</p>
+      <div class="dlg-actions">
+        <button value="cancel" class="primary">Keep trying</button>
+        <button value="ok" class="secondary">Show solution</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

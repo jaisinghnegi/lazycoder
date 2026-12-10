@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LazyCoder · Code visualizer</title>
+  <link rel="stylesheet" href="visualizer.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="../icons/logo.svg" alt="" aria-hidden="true">
+      <span class="name">Code visualizer</span>
+      <span id="problem" class="problem"></span>
+    </div>
+    <span class="keys muted">Open from a problem with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></span>
+  </header>
+
+  <form id="input-form" class="inputs">
+    <div class="inputs-row">
+      <span class="label">Input</span>
+      <div id="examples" class="examples"></div>
+      <button type="button" class="ex-chip" id="ex-custom" data-custom="1">✎ Custom</button>
+    </div>
+    <div class="inputs-row">
+      <textarea id="custom-input" rows="1" spellcheck="false" placeholder="Pick an example or type your own input, e.g. height = [1,8,6,2,5,4,8,3,7]"></textarea>
+      <button id="btn-trace" class="primary" type="submit" title="Trace (Ctrl+Enter)">Trace my code</button>
+    </div>
+  </form>
+
+  <section id="loading" class="center-state">
+    <div class="spinner" aria-hidden="true"></div>
+    <h2>Tracing your code…</h2>
+    <p class="muted">LazyCoder is running your code step by step on a small input. This usually takes 10–30 seconds.</p>
+  </section>
+
+  <section id="failed" class="center-state hidden">
+    <h2>Couldn't build the trace</h2>
+    <p id="fail-text" class="muted"></p>
+    <button id="btn-retry" class="primary" type="button">Try again</button>
+  </section>
+
+  <main id="viz" class="viz hidden">
+    <div class="overview">
+      <div class="ov-item"><span class="label">Input</span><code id="ov-input"></code></div>
+      <div class="ov-item grow"><span class="label">Idea</span><span id="ov-summary"></span></div>
+      <div class="ov-item"><span class="label">Complexity</span><span id="ov-complexity"></span></div>
+    </div>
+
+    <div class="cols">
+      <section class="card code-card">
+        <div class="card-head"><span>Your code <span id="lang" class="muted"></span></span><button id="btn-explain" class="toggle" type="button" aria-pressed="false" title="Explain every line, and what it changes at each step (E)">Explain line by line</button></div>
+        <div class="code-hint">Tip: click any line to see what it does and how it runs, step by step.</div>
+        <pre id="code" class="code"></pre>
+      </section>
+      <section class="card state-card">
+        <div class="card-head"><span>State</span><span id="step-line" class="muted"></span></div>
+        <div id="explain" class="explain hidden"></div>
+        <div id="vars" class="vars"></div>
+        <div id="structures" class="structures"></div>
+        <div id="end" class="end hidden"></div>
+      </section>
+    </div>
+
+    <section class="player">
+      <div id="note" class="note"></div>
+      <div class="controls">
+        <button id="b-first" class="ctl" title="First step (Home)" aria-label="First step"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 6l-8 6 8 6z"/></svg></button>
+        <button id="b-prev" class="ctl" title="Previous step (←)" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button id="b-play" class="ctl play" title="Play / pause (Space)" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+        <button id="b-next" class="ctl" title="Next step (→)" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button id="b-last" class="ctl" title="Last step (End)" aria-label="Last step"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 6l8 6-8 6z"/></svg></button>
+        <input id="slider" type="range" min="0" max="0" value="0" aria-label="Step">
+        <span id="counter" class="counter">0 / 0</span>
+        <select id="speed" title="Playback speed" aria-label="Playback speed">
+          <option value="2200">0.5×</option>
+          <option value="1300" selected>1×</option>
+          <option value="700">2×</option>
+        </select>
+      </div>
+      <p id="disclaimer" class="disclaimer"></p>
+    </section>
+  </main>
+
+  <script type="module" src="visualizer.js"></script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>LazyCoder settings</title>
+  <link rel="stylesheet" href="../sidepanel/sidepanel.css">
+  <style>
+    h1 { display: flex; align-items: center; gap: 10px; }
+    body { display: block; padding: 32px; }
+    main { max-width: 580px; margin: 0 auto; display: grid; gap: 18px; }
+    h1 { margin: 0; font-size: 20px; display: flex; gap: 10px; align-items: center; }
+    .field { display: grid; gap: 6px; }
+    .field label { font-weight: 600; }
+    .help { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 0; }
+    .help code, .box code { font-size: 11.5px; background: rgba(255,255,255,.07); padding: 1px 4px; border-radius: 4px; }
+    .row { display: flex; gap: 8px; }
+    .check { display: flex; gap: 8px; align-items: center; }
+    .check input { width: auto; }
+    .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; line-height: 1.55; font-size: 12.5px; }
+    .box ol { margin: 6px 0 0; padding-left: 18px; }
+    #status { min-height: 1.2em; color: var(--teal); white-space: pre-wrap; }
+    #status.err { color: var(--danger); }
+    a { color: var(--accent); }
+    hr { border: none; border-top: 1px solid var(--line); margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1><img class="logo" src="../icons/logo.svg" alt="" aria-hidden="true"> LazyCoder settings</h1>
+
+    <div class="field">
+      <label for="provider">Model provider</label>
+      <select id="provider"></select>
+    </div>
+
+    <div id="guide-openrouter" class="box guide">
+      <strong>Free, no card needed.</strong> OpenRouter hosts open-weight models for free (rate-limited).
+      <ol>
+        <li>Sign up at <a href="https://openrouter.ai" target="_blank" rel="noopener">openrouter.ai</a> (email or Google).</li>
+        <li>Create a key at <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai/settings/keys</a> and paste it below.</li>
+      </ol>
+      Default model: <code>nvidia/nemotron-3-ultra-550b-a55b:free</code> (open weights), falling back to <code>google/gemma-4-31b-it:free</code> and then any free model. Free endpoints may log prompts, so don't paste anything private.
+    </div>
+
+    <div id="guide-groq" class="box guide hidden">
+      <strong>Free and very fast.</strong> Groq runs open-weight models on its own chips.
+      <ol>
+        <li>Sign up at <a href="https://console.groq.com" target="_blank" rel="noopener">console.groq.com</a>.</li>
+        <li>Create a key at <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> and paste it below.</li>
+      </ol>
+      Default model: <code>openai/gpt-oss-120b</code> (open weights), about 1,000 free requests a day.
+    </div>
+
+    <div id="guide-gemini" class="box guide hidden">
+      <strong>Free tier, no card needed.</strong>
+      <ol>
+        <li>Open <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys</a> with your Google account.</li>
+        <li>Create an API key and paste it below.</li>
+      </ol>
+      Default model: <code>gemini-3.8-flash</code>. On the free tier Google may use your prompts to improve its products, so don't paste anything private.
+    </div>
+
+    <div id="guide-ollama" class="box guide hidden">
+      <strong>Fully local and private.</strong> The model runs on your own GPU; nothing leaves your computer.
+      <ol>
+        <li>Install Ollama from <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a>.</li>
+        <li>Let the extension talk to it: set the user environment variable <code>OLLAMA_ORIGINS</code> to <code>chrome-extension://*</code>, then quit and restart Ollama.</li>
+        <li>Download the model: <code>ollama pull gemma4:12b-it-qat</code> (about 7 GB; fits an 8 GB GPU).</li>
+      </ol>
+      Bigger GPUs (16 GB+ VRAM) can use <code>qwen3.8:27b</code> or <code>gemma4:31b</code> for stronger coaching.
+    </div>
+
+    <div id="guide-custom" class="box guide hidden">
+      Any server with an OpenAI-compatible <code>/chat/completions</code> endpoint works, for example Groq, Together, LM Studio, vLLM or llama.cpp. Enter its base URL (ending in <code>/v1</code>), a key if it needs one, and the model ID.
+    </div>
+
+    <div class="field">
+      <label for="baseUrl">Base URL</label>
+      <input id="baseUrl" spellcheck="false" placeholder="https://.../v1">
+    </div>
+
+    <div class="field" id="key-field">
+      <label for="apiKey">API key <span id="key-optional" class="muted">(optional)</span></label>
+      <div class="row">
+        <input id="apiKey" type="password" autocomplete="off" spellcheck="false">
+        <button id="toggle" class="secondary" type="button">Show</button>
+      </div>
+      <p class="help">Stored only in this browser (<code>chrome.storage.local</code>) and sent only to the base URL above.</p>
+    </div>
+
+    <div class="field">
+      <label for="model">Model</label>
+      <input id="model" spellcheck="false">
+    </div>
+
+    <div class="field" id="fallback-field">
+      <label for="fallbackModels">Fallback models</label>
+      <input id="fallbackModels" spellcheck="false">
+      <p class="help">Comma-separated, tried in order if the main model is busy (OpenRouter allows 2). Keep them <code>:free</code> to stay free.</p>
+    </div>
+
+    <div class="field" id="reasoning-field">
+      <label for="reasoning">Thinking before replying</label>
+      <select id="reasoning">
+        <option value="off">Off — fastest</option>
+        <option value="medium">Medium — balanced</option>
+        <option value="high">High — most careful, slower</option>
+      </select>
+      <p class="help">For reasoning models on OpenRouter. Off is recommended: replies come in a few seconds. Medium/High can take a minute on free models; if a reply takes over ~35 s, LazyCoder retries with thinking off.</p>
+    </div>
+
+    <hr>
+
+    <div class="field">
+      <label>Backup providers <span class="muted">(optional, free)</span></label>
+      <p class="help">When the main provider runs out of free requests, is busy or fails, LazyCoder switches to the next one with a key, in this order, without losing your conversation. Each provider has its own free allowance, so two or three keys go much further. Keys are stored only in this browser and sent only to that provider.</p>
+    </div>
+    <div class="field backup" data-id="groq">
+      <label for="bk-groq">Groq key <a href="https://console.groq.com/keys" target="_blank" rel="noopener">get one</a></label>
+      <input id="bk-groq" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_...">
+      <p class="help">Uses <code>openai/gpt-oss-120b</code>: very fast, about 1,000 requests a day free. Its per-minute token limit is small, so very long sessions can hit it.</p>
+    </div>
+    <div class="field backup" data-id="gemini">
+      <label for="bk-gemini">Gemini key <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">get one</a></label>
+      <input id="bk-gemini" type="password" autocomplete="off" spellcheck="false" placeholder="AIza...">
+      <p class="help">Uses <code>gemini-3.8-flash</code>, free on Google AI Studio's free tier. Google may use free-tier prompts to improve its products.</p>
+    </div>
+    <div class="field backup" data-id="openrouter">
+      <label for="bk-openrouter">OpenRouter key <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">get one</a></label>
+      <input id="bk-openrouter" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-v1-...">
+      <p class="help">Uses <code>nvidia/nemotron-3-ultra-550b-a55b:free</code>, then other free models. About 50 requests a day without credits.</p>
+    </div>
+    <div class="row">
+      <button id="show-backups" class="secondary" type="button">Show keys</button>
+      <button id="test-backups" class="secondary" type="button">Test backups</button>
+    </div>
+
+    <hr>
+
+    <div class="field">
+      <label for="idleMinutes">Offer a check-in after (minutes of quiet)</label>
+      <input id="idleMinutes" type="number" min="0" max="60" step="1">
+      <p class="help">0 turns it off. The offer is just a banner — nothing is sent until you click it.</p>
+    </div>
+
+    <div class="field">
+      <label class="check"><input id="watchEditor" type="checkbox"> Let LazyCoder watch my LeetCode / NeetCode editor</label>
+      <p class="help">LazyCoder reads your code every few seconds so it can see what you're typing and notice when you submit. Your code goes to the model provider with your messages. Turn this off to paste code manually instead.</p>
+    </div>
+
+    <div class="field">
+      <label for="liveGapSeconds">Minimum seconds between automatic comments on your edits</label>
+      <input id="liveGapSeconds" type="number" min="15" max="600" step="5">
+      <p class="help">Applies to Interview mode. Learn mode uses this or 25 seconds, whichever is shorter. LazyCoder only speaks after you pause typing and skips small edits. Raise this if it interrupts too often or you hit free-tier rate limits.</p>
+    </div>
+
+    <div class="row">
+      <button id="save" class="primary" type="button">Save</button>
+      <button id="test" class="secondary" type="button">Test connection</button>
+    </div>
+    <div id="status" role="status"></div>
+  </main>
+  <script src="guard.js"></script>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
